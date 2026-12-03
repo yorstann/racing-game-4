@@ -2,9 +2,10 @@
 // screen with car choice, pause and results. The HUD stays at the edges so
 // the road is never covered.
 
-import { VIEW_W, VIEW_H, TOTAL_LAPS, PLAYER_CARS, PALETTE, fmtTime, kmh, ordinal } from './config.js';
+import { VIEW_W, VIEW_H, TOTAL_LAPS, PLAYER_CARS, PALETTE, fmtTime, kmh, ordinal, MAX_SPEED } from './config.js';
 import { drawCarRear } from './render.js';
 import { segmentAt } from './track.js';
+import { raceDistance } from './physics.js';
 
 export const SCREEN_TITLE = 'title';
 export const SCREEN_COUNT = 'count';
@@ -59,8 +60,8 @@ export function drawHud(ctx, world, view, tSec) {
   ctx.font = '15px sans-serif';
   ctx.fillText(`TELUK SENJA · ${seg.name}`, 30, 66);
 
-  // Top-centre: live position.
-  panel(ctx, VIEW_W / 2 - 90, 14, 180, 64);
+  // Top-centre: live position + gap to the leader.
+  panel(ctx, VIEW_W / 2 - 90, 14, 180, 84);
   ctx.fillStyle = place === 1 ? '#ffd166' : '#ffffff';
   ctx.font = 'bold 30px sans-serif';
   ctx.textAlign = 'center';
@@ -68,6 +69,33 @@ export function drawHud(ctx, world, view, tSec) {
   ctx.fillStyle = '#e8e4d2';
   ctx.font = '13px sans-serif';
   ctx.fillText(`POSITION · OF ${world.cars.length}`, VIEW_W / 2, 66);
+  // Gap in seconds to the leader — or to 2nd when leading — live. At (near-)
+  // standstill a seconds gap is meaningless (it would read +1200.0s on the
+  // grid), so show a dash until the car is rolling.
+  const myDist = raceDistance(player, track);
+  let gapText;
+  if (player.speed < MAX_SPEED * 0.02) {
+    gapText = place === 1 ? 'LEADING' : 'GAP —';
+  } else if (place === 1) {
+    let second = -Infinity;
+    for (const car of world.cars) {
+      if (car === player) continue;
+      second = Math.max(second, raceDistance(car, track));
+    }
+    gapText = second > -Infinity
+      ? `LEADING · +${((myDist - second) / Math.max(player.speed, 1)).toFixed(1)}s`
+      : 'LEADING';
+  } else {
+    let leader = myDist;
+    for (const car of world.cars) {
+      if (car === player) continue;
+      leader = Math.max(leader, raceDistance(car, track));
+    }
+    gapText = `GAP TO LEADER +${((leader - myDist) / Math.max(player.speed, 1)).toFixed(1)}s`;
+  }
+  ctx.fillStyle = '#ffd166';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.fillText(gapText, VIEW_W / 2, 86);
 
   // Top-right: speed + boost meter.
   panel(ctx, VIEW_W - 226, 14, 210, 64);
@@ -207,7 +235,7 @@ export function drawTitle(ctx, view, tSec) {
   ctx.fillText('GRAND PRIX', VIEW_W / 2, 148);
   ctx.fillStyle = '#e8e4d2';
   ctx.font = '18px sans-serif';
-  ctx.fillText('A sunset bay race · 3 laps · 5 drivers · boost pads · slipstream · cockpit view (C)', VIEW_W / 2, 182);
+  ctx.fillText('A sunset bay race · 3 laps · 6 drivers · boost pads · slipstream · cockpit view (C)', VIEW_W / 2, 182);
 
   // Car cards.
   const cards = [];
@@ -319,7 +347,7 @@ export function drawResults(ctx, results, tSec) {
   ctx.fillText('DRIVER', tx + 90, ty + 34);
   ctx.fillText('TOTAL', tx + 330, ty + 34);
   ctx.fillText('BEST LAP', tx + 450, ty + 34);
-  ctx.fillText('TOP SPEED', tx + 560, ty + 34);
+  ctx.fillText('TOP SPEED', tx + 540, ty + 34);
   ctx.strokeStyle = 'rgba(255,255,255,0.2)';
   ctx.beginPath();
   ctx.moveTo(tx + 24, ty + 48);
@@ -339,7 +367,7 @@ export function drawResults(ctx, results, tSec) {
     ctx.fillText(`${row.name} #${row.number}`, tx + 96, y);
     ctx.fillText(row.total == null ? '+1 LAP' : fmtTime(row.total), tx + 330, y);
     ctx.fillText(fmtTime(row.bestLap), tx + 450, y);
-    ctx.fillText(`${row.topSpeed} km/h`, tx + 560, y);
+    ctx.fillText(`${row.topSpeed} km/h`, tx + 540, y);
   });
 
   const bw = 320;

@@ -1,4 +1,4 @@
-// Teluk Senja Grand Prix — the hand-in program for the racing-game-2 entry.
+// Teluk Senja Grand Prix — the hand-in program for the racing-game-4 entry.
 //
 // The game itself is a static site in game/ (a pseudo-3D OutRun-style sunset
 // bay circuit: three laps around Teluk Senja, three player cars, four
@@ -9,7 +9,7 @@
 // make.fun library (vendor/makefun-game.ts) to build the dossier.
 //
 // Run it locally with:
-//   MAKEFUN_OUTPUT_DIR=/tmp/out-racing2 node main.ts
+//   MAKEFUN_OUTPUT_DIR=/tmp/out-racing4 node main.ts
 // In the grader the output directory is /output (the MAKEFUN_OUTPUT_DIR
 // variable is unset there), so the default below is '/output'.
 //

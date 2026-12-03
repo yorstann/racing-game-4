@@ -43,6 +43,16 @@ function addSprites(segments, rng) {
   const put = (seg, kind, offset, variant) => {
     segments[((seg % count) + count) % count].sprites.push({ kind, offset, variant });
   };
+  // Start/finish gantry: an arch over the road at the line, so the finish
+  // line means something in every shot that crosses it. Segment 2, not 0:
+  // the sprite pass skips n=0, so a gantry on segment 0 would never draw.
+  put(2, 'gantry', 0, 0);
+  // Beach boats on the lagoon water and umbrellas on the beach straight.
+  for (let i = 0; i < 4; i++) {
+    put(620 + i * 45, 'boat', i % 2 ? -3.8 : 3.8, i % 2);
+    put(700 + i * 40, 'boat', i % 2 ? 3.8 : -3.8, (i + 1) % 2);
+  }
+  for (let i = 0; i < 5; i++) put(20 + i * 26, 'umbrella', i % 2 ? -3.2 : 3.2, i % 3);
   // Grandstand + flags + crowd at the start/finish straight.
   for (let i = 0; i < 6; i++) {
     put(8 + i * 14, 'grandstand', -2.4, i % 2);

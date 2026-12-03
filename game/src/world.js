@@ -21,6 +21,7 @@ export function createWorld(track, seed, playerDef) {
     { def: AI_DEFS[1], z: SEG_LEN * 2.4, x: -0.45 },
     { def: AI_DEFS[2], z: SEG_LEN * 3.6, x: 0.45 },
     { def: AI_DEFS[3], z: SEG_LEN * 4.8, x: -0.45 },
+    { def: AI_DEFS[4], z: SEG_LEN * 6.0, x: 0.45 },
   ];
   for (const slot of grid) {
     const car = makeCar(slot.def, slot.z, slot.x);
@@ -37,7 +38,7 @@ export function createWorld(track, seed, playerDef) {
     running: false, countdownMs: 3600,
     raceOver: false, results: null,
     particles: [], shake: 0, flash: null, flashUntil: 0,
-    lastLapShown: 1, overtakesSeen: 0, lastPlace: 5,
+    lastLapShown: 1, overtakesSeen: 0, lastPlace: 6,
   };
   return state;
 }

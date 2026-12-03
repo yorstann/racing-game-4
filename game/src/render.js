@@ -349,6 +349,100 @@ function drawSprite(ctx, sprite, seg, tSec, scale, destX, destY, clipY) {
     ctx.lineTo(destX - 500 * ux, destY);
     ctx.closePath();
     ctx.fill();
+  } else if (sprite.kind === 'gantry') {
+    // Start/finish arch spanning the road: posts, a beam with the circuit
+    // name, and a checkered band under it — the finish line, made visible.
+    const roadHalfW = scale * ROAD_W * (VIEW_W / 2);
+    const postH = 1150 * uy;
+    const beamH = 150 * uy;
+    const postW = Math.max(4, 90 * ux);
+    const gx0 = destX - roadHalfW * 1.12;
+    const gx1 = destX + roadHalfW * 1.12;
+    // Posts, gold-capped.
+    ctx.fillStyle = '#232833';
+    ctx.fillRect(gx0 - postW / 2, destY - postH, postW, postH);
+    ctx.fillRect(gx1 - postW / 2, destY - postH, postW, postH);
+    ctx.fillStyle = '#ffd166';
+    ctx.fillRect(gx0 - postW / 2, destY - postH, postW, 14 * uy);
+    ctx.fillRect(gx1 - postW / 2, destY - postH, postW, 14 * uy);
+    // Beam.
+    const beamY = destY - postH;
+    ctx.fillStyle = '#1f2937';
+    ctx.fillRect(gx0, beamY, gx1 - gx0, beamH);
+    ctx.strokeStyle = PALETTE.grandstandRoof;
+    ctx.lineWidth = Math.max(1, 10 * ux);
+    ctx.strokeRect(gx0, beamY, gx1 - gx0, beamH);
+    // Checkered band along the beam's lower edge.
+    const cells = 12;
+    const cellW = (gx1 - gx0) / cells;
+    for (let i = 0; i < cells; i++) {
+      ctx.fillStyle = i % 2 === 0 ? '#111111' : '#f2ead8';
+      ctx.fillRect(gx0 + i * cellW, beamY + beamH - 34 * uy, cellW, 34 * uy);
+    }
+    // Circuit name on the beam, centred on the beam's visible stretch: at
+    // the start line the road centre sits far right of the frame (the camera
+    // looks from the player's left), so text at destX would run off-screen.
+    const visX0 = Math.max(0, gx0);
+    const visX1 = Math.min(VIEW_W, gx1);
+    ctx.fillStyle = '#ffd166';
+    ctx.font = `bold ${Math.max(8, 150 * uy)}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('TELUK SENJA', (visX0 + visX1) / 2, beamY + beamH / 2 - 14 * uy);
+  } else if (sprite.kind === 'boat') {
+    // A little sailboat on the lagoon water: hull, mast, triangular sail.
+    const hullW = 520 * ux;
+    const hullH = 130 * uy;
+    const mastH = 620 * uy;
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
+    ctx.beginPath();
+    ctx.ellipse(destX, destY - 6 * uy, hullW * 0.6, 26 * uy, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = sprite.variant % 2 ? '#f2ead8' : '#ff5a2a';
+    ctx.beginPath();
+    ctx.moveTo(destX - hullW / 2, destY - hullH);
+    ctx.lineTo(destX + hullW / 2, destY - hullH);
+    ctx.lineTo(destX + hullW * 0.32, destY);
+    ctx.lineTo(destX - hullW * 0.32, destY);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#6b4a2b';
+    ctx.lineWidth = Math.max(1.5, 22 * ux);
+    ctx.beginPath();
+    ctx.moveTo(destX, destY - hullH);
+    ctx.lineTo(destX, destY - hullH - mastH);
+    ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.moveTo(destX, destY - hullH - mastH);
+    ctx.lineTo(destX, destY - hullH - 30 * uy);
+    ctx.lineTo(destX + 300 * ux, destY - hullH - 30 * uy);
+    ctx.closePath();
+    ctx.fill();
+  } else if (sprite.kind === 'umbrella') {
+    // Beach umbrella: striped canopy over a pole, with a sand shadow.
+    const uw = 480 * ux;
+    const uh = 260 * uy;
+    const poleH = 520 * uy;
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
+    ctx.beginPath();
+    ctx.ellipse(destX, destY - 4 * uy, uw * 0.55, 30 * uy, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#8a6b46';
+    ctx.lineWidth = Math.max(1.5, 20 * ux);
+    ctx.beginPath();
+    ctx.moveTo(destX, destY);
+    ctx.lineTo(destX, destY - poleH);
+    ctx.stroke();
+    const cols = ['#ff5a2a', '#f2ead8', '#22d3ee', '#f2ead8'];
+    for (let i = 0; i < 4; i++) {
+      ctx.fillStyle = cols[(i + sprite.variant) % 4];
+      ctx.beginPath();
+      ctx.moveTo(destX - uw / 2 + (i * uw) / 4, destY - poleH);
+      ctx.quadraticCurveTo(destX - uw / 2 + ((i + 0.5) * uw) / 4, destY - poleH - uh, destX - uw / 2 + ((i + 1) * uw) / 4, destY - poleH);
+      ctx.closePath();
+      ctx.fill();
+    }
   }
   ctx.restore();
 }
@@ -873,6 +967,16 @@ export function renderRace(ctx, world, view, tSec) {
     const carW = 300;
     const carX = VIEW_W / 2 + steer * 26;
     const carY = VIEW_H - 92;
+    // Boost glow: a cyan pool of light under the car while the pad fires.
+    if (player.boosting) {
+      const glow = ctx.createRadialGradient(carX, carY + 34, 8, carX, carY + 34, 280);
+      glow.addColorStop(0, 'rgba(34, 211, 238, 0.55)');
+      glow.addColorStop(1, 'rgba(34, 211, 238, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.ellipse(carX, carY + 34, 280, 64, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
     drawCarRear(ctx, player, carX, carY, carW, tSec, {
       tilt: steer * 0.05,
       bounce,

@@ -1,4 +1,4 @@
-// Teluk Senja Grand Prix — the rivals: four AI drivers that race the road,
+// Teluk Senja Grand Prix — the rivals: five AI drivers that race the road,
 // brake for corners, change lanes to overtake and stay close to the player
 // (rubber-banding) so the field is a fight for the whole race.
 

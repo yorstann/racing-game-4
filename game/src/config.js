@@ -71,6 +71,7 @@ export const AI_DEFS = [
   { name: 'Bimo', shape: 'dart', color: '#8b5cf6', roof: '#6a3fd4', trim: '#ffffff', number: '23', skill: 0.94 },
   { name: 'Sari', shape: 'pickup', color: '#f5c518', roof: '#c79a08', trim: '#1f2937', number: '41', skill: 0.91 },
   { name: 'Dara', shape: 'coupe', color: '#f472b6', roof: '#be185d', trim: '#ffffff', number: '55', skill: 0.88 },
+  { name: 'Laras', shape: 'dart', color: '#f97316', roof: '#9a3412', trim: '#ffffff', number: '88', skill: 0.85 },
 ];
 
 export const PALETTE = {

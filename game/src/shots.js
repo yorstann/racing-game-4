@@ -37,9 +37,24 @@ export function stageShot(name, seed, carIndex = 0) {
   const track = buildTrack(seed);
   const world = createWorld(track, seed, PLAYER_CARS[carIndex] ?? PLAYER_CARS[0]);
   if (name === 'cover') {
-    // 12 seconds in at a cruising pace: the pack still together, rivals
-    // visible ahead, sun low over the bay.
-    fastForward(world, 12, 0.65);
+    // 6 seconds in at a cruising pace: still on the beach straight, so the
+    // road runs straight into the sunset bay and the whole pack stays in
+    // frame (at 12 s the field is in the left-bending Kail hairpin and the
+    // road curve pushes the outer cars out of the picture).
+    fastForward(world, 6, 0.65);
+    // v4: pull every rival into a tight band ahead of the player so the
+    // cover shows 4–5 rival cars + the sunset bay in one frame (the same
+    // staging trick the hairpin scene uses), never a bare title screen.
+    // The band sits 8–18 segments ahead: close enough to read as a pack,
+    // far enough that no rival renders huge and cropped at the frame edge.
+    // Lanes are five distinct lines so no rival hides behind another.
+    // Kept central: at 12 s the pack is in the left-bending Kail hairpin,
+    // so a far-left lane would clip out of the frame.
+    const lanes = [-0.25, 0.5, 0.0, 0.7, 0.3];
+    world.cars.slice(1).forEach((car, i) => {
+      car.z = world.player.z + SEG_LEN * (8 + i * 2.5);
+      car.x = lanes[i % lanes.length];
+    });
     return { world, screen: SCREEN_RACE, view: { fov: 1.12 } };
   }
   if (name === 'cockpit') {
